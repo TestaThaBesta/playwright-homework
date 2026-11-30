@@ -1,105 +1,69 @@
-import { test, expect } from '@playwright/test';
-import { InputFields } from '../shared-elements/input-fields';
+import { test, expect, Locator } from '@playwright/test';
+let editPetTypeHeaderLocator: Locator;
+let petTypeNameInputField: Locator;
+let updateBtnLocator: Locator;
 
 test.beforeEach(async ({ page }) => {
-    const inputFields = new InputFields(page);
+    editPetTypeHeaderLocator = page.getByRole('heading', { name: 'Edit Pet Type' });
+    petTypeNameInputField = page.locator('#name')
+    updateBtnLocator = page.getByRole('button', { name: 'Update' });
     await page.goto('/')
-    await expect(inputFields.titleLocator).toHaveText('Welcome to Petclinic')
-    await inputFields.petTypesLinkLocator.click();
-    const petHeading = await inputFields.petHeadingLocator;
-    await expect(petHeading).toHaveText('Pet Types');
-    await expect(inputFields.petTypeRowLocator).toHaveCount(6);
+    await expect(page.locator('.title')).toHaveText('Welcome to Petclinic')
+    await page.getByRole('link', { name: 'Pet Types' }).click();
+    await expect(page.getByRole('heading')).toHaveText('Pet Types')
+    await expect(page.locator('[name="pettype_name"]')).toHaveCount(6);
 });
 
 test('Update Pet Type', async ({ page }) => {
-    const inputFields = new InputFields(page);
-
     //change cat pet type to rabbit
-    const rowCount = await inputFields.petTypeRowLocator.count();
-    for (let i = 1; i < rowCount + 1; i++) {
-        let index = rowCount - i
-        const petTypes = await page.locator(`[id="${index}"]`).inputValue();
-        if (petTypes === 'cat') {
-            await page.getByRole('button', { name: 'Edit' }).nth(index).click();
-            break;
-        }
-    }
-    await expect(inputFields.editPetTypeLocator).toHaveText('Edit Pet Type');
-    await expect(inputFields.nameLocator).toHaveValue('cat');
-    await page.waitForLoadState('networkidle');
-    await inputFields.nameLocator.fill('rabbit');
-    await expect(inputFields.nameLocator).toHaveValue('rabbit');
-    await inputFields.updateBtnLocator.click();
-    await expect(inputFields.firstPetTypeInputLocator).toHaveValue('rabbit');
+    await page.getByRole('row', { name: 'cat' }).getByRole('button', { name: 'Edit' }).click()
+    await expect(editPetTypeHeaderLocator).toHaveText('Edit Pet Type');
+    await expect(petTypeNameInputField).toHaveValue('cat');
+    await petTypeNameInputField.fill('rabbit');
+    await expect(petTypeNameInputField).toHaveValue('rabbit');
+    await updateBtnLocator.click();
+    await expect(page.locator('[id="0"]')).toHaveValue('rabbit');
 
     // Restore to the cat pet type
     await page.getByRole('button', { name: 'Edit' }).first().click();
-    await expect(inputFields.editPetTypeLocator).toHaveText('Edit Pet Type');
-    await expect(inputFields.nameLocator).toHaveValue('rabbit');
-    await inputFields.nameLocator.fill('cat');
-    await expect(inputFields.nameLocator).toHaveValue('cat');
-    await inputFields.updateBtnLocator.click();
-    await expect(inputFields.firstPetTypeInputLocator).toHaveValue('cat');
+    await expect(editPetTypeHeaderLocator).toHaveText('Edit Pet Type');
+    await expect(petTypeNameInputField).toHaveValue('rabbit');
+    await petTypeNameInputField.fill('cat');
+    await expect(petTypeNameInputField).toHaveValue('cat');
+    await updateBtnLocator.click();
+    await expect(page.locator('[id="0"]')).toHaveValue('cat');
 });
 
 test('Cancel Pet Type Update', async ({ page }) => {
-    const inputFields = new InputFields(page);
-    let rowCount = await inputFields.petTypeRowLocator.count();
-
     //update original pet type to moose
-    for (let i = 1; i < rowCount + 1; i++) {
-        let index = rowCount - i
-        const petTypes = await page.locator(`[id="${index}"]`).inputValue();
-        if (petTypes === 'dog') {
-            await page.getByRole('button', { name: 'Edit' }).nth(index).click();
-            break;
-        }
-    }
-    await expect(inputFields.editPetTypeLocator).toHaveText('Edit Pet Type');
-    await expect(inputFields.nameLocator).toHaveValue('dog');
-    await page.waitForLoadState('networkidle');
-    await inputFields.nameLocator.fill('moose');
-    await expect(inputFields.nameLocator).toHaveValue('moose');
-    
-    //cancel the update and check for original value
-    await inputFields.cancelBtnLocator.click();
+    const dogPetTypeInput = page.getByRole('row', { name: 'dog' });
+    const dogPetTypeInputId = await dogPetTypeInput.locator('input').getAttribute('id');
+    await dogPetTypeInput.getByRole('button', { name: 'Edit' }).click()
+    await expect(editPetTypeHeaderLocator).toHaveText('Edit Pet Type');
+    await expect(petTypeNameInputField).toHaveValue('dog');
+    await petTypeNameInputField.fill('moose');
+    await expect(petTypeNameInputField).toHaveValue('moose');
 
-    await expect(inputFields.petTypeRowLocator).toHaveCount(6);
-    rowCount = await inputFields.petTypeRowLocator.count();
-    const detectedValues = [];
-    for (let i = 1; i < rowCount + 1; i++) {
-        let index = rowCount - i
-        const petTypes = await page.locator(`[id="${index}"]`).inputValue();
-        detectedValues.push(petTypes);
-    };
-    expect(detectedValues).toContain('dog');
-    expect(detectedValues).not.toContain('moose');
+    //cancel the update and check for original value
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('[name="pettype_name"]')).toHaveCount(6);
+    await expect(page.locator(`[id="${dogPetTypeInputId}"]`)).toHaveValue('dog');
 });
 
 test('Validation of Pet Type Name is Required', async ({ page }) => {
-    const inputFields = new InputFields(page);
-    let rowCount = await inputFields.petTypeRowLocator.count();
-
     //find the lizard pet type and open its edit form
-    for (let i = 1; i < rowCount + 1; i++) {
-        let index = rowCount - i
-        const petTypes = await page.locator(`[id="${index}"]`).inputValue();
-        if (petTypes === 'lizard') {
-            await page.getByRole('button', { name: 'Edit' }).nth(index).click();
-            break;
-        }
-    }
-    await expect(inputFields.editPetTypeLocator).toHaveText('Edit Pet Type');
-    await expect(inputFields.nameLocator).toHaveValue('lizard');
+    await page.getByRole('row', { name: 'lizard' }).getByRole('button', { name: 'Edit' }).click()
+    await expect(editPetTypeHeaderLocator).toHaveText('Edit Pet Type');
+    await expect(petTypeNameInputField).toHaveValue('lizard');
 
     //clear the name and verify the required validation message
-    await inputFields.nameLocator.clear();
-    await expect(inputFields.nameRequiredLocator).toHaveText('Name is required');
-    await inputFields.updateBtnLocator.click();
-    await expect(inputFields.editPetTypeLocator).toHaveText('Edit Pet Type');
+    await petTypeNameInputField.clear();
+    await expect(page.locator('.help-block')).toHaveText('Name is required');
+    await updateBtnLocator.click();
+    await expect(editPetTypeHeaderLocator).toHaveText('Edit Pet Type');
     await expect(page).toHaveURL(/edit/);
 
     //cancel the edit and verify the pet types list is displayed
-    await inputFields.cancelBtnLocator.click();
-    await expect(inputFields.petHeadingLocator).toHaveText('Pet Types');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('heading')).toHaveText('Pet Types')
 });
