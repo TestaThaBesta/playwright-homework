@@ -12,18 +12,18 @@ test('Update Pet Type', async ({ page }) => {
     //change cat pet type to rabbit
     await page.getByRole('row', { name: 'cat' }).getByRole('button', { name: 'Edit' }).click()
     await expect(page.getByRole('heading')).toHaveText('Edit Pet Type');
-    await expect(page.locator('#name')).toHaveValue('cat');
-    await page.locator('#name').fill('rabbit');
-    await expect(page.locator('#name')).toHaveValue('rabbit');
+    await expect(page.getByRole('textbox')).toHaveValue('cat');
+    await page.getByRole('textbox').fill('rabbit');
+    await expect(page.getByRole('textbox')).toHaveValue('rabbit');
     await page.getByRole('button', { name: 'Update' }).click();
     await expect(page.locator('[id="0"]')).toHaveValue('rabbit');
 
     // Restore to the cat pet type
     await page.getByRole('row', { name: 'rabbit' }).getByRole('button', { name: 'Edit' }).click()
     await expect(page.getByRole('heading')).toHaveText('Edit Pet Type');
-    await expect(page.locator('#name')).toHaveValue('rabbit');
-    await page.locator('#name').fill('cat');
-    await expect(page.locator('#name')).toHaveValue('cat');
+    await expect(page.getByRole('textbox')).toHaveValue('rabbit');
+    await page.getByRole('textbox').fill('cat');
+    await expect(page.getByRole('textbox')).toHaveValue('cat');
     await page.getByRole('button', { name: 'Update' }).click();
     await expect(page.locator('[id="0"]')).toHaveValue('cat');
 });
@@ -33,13 +33,13 @@ test('Cancel Pet Type Update', async ({ page }) => {
     const petTypeRowId = await page.getByRole('row', { name: 'dog' }).locator('input').getAttribute('id');
     await page.getByRole('row', { name: 'dog' }).getByRole('button', { name: 'Edit' }).click()
     await expect(page.getByRole('heading')).toHaveText('Edit Pet Type');
-    await expect(page.locator('#name')).toHaveValue('dog');
-    await page.locator('#name').fill('moose');
-    await expect(page.locator('#name')).toHaveValue('moose');
+    await expect(page.getByRole('textbox')).toHaveValue('dog');
+    await page.getByRole('textbox').fill('moose');
+    await expect(page.getByRole('textbox')).toHaveValue('moose');
 
     //cancel the update and check for original value
     await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.locator('[name="pettype_name"]')).toHaveCount(6);
+    await expect(page.getByRole('textbox')).toHaveCount(6);
     await expect(page.locator(`[id="${petTypeRowId}"]`)).toHaveValue('dog');
 });
 
@@ -47,10 +47,10 @@ test('Validation of Pet Type Name is Required', async ({ page }) => {
     //find the lizard pet type and open its edit form
     await page.getByRole('row', { name: 'lizard' }).getByRole('button', { name: 'Edit' }).click()
     await expect(page.getByRole('heading')).toHaveText('Edit Pet Type');
-    await expect(page.locator('#name')).toHaveValue('lizard');
+    await expect(page.getByRole('textbox')).toHaveValue('lizard');
 
     //clear the name and verify the required validation message
-    await page.locator('#name').clear();
+    await page.getByRole('textbox').clear();
     await expect(page.locator('.help-block')).toHaveText('Name is required');
     await page.getByRole('button', { name: 'Update' }).click();
     await expect(page.getByRole('heading')).toHaveText('Edit Pet Type');
