@@ -1,12 +1,9 @@
 import { test, expect, Locator } from '@playwright/test';
 
-let selectedSpecialties: Locator;
-let vetRow: Locator;
-let vet: Locator;
+let specialtiesDropdown: Locator;
 
 test.beforeEach( async({page}) => {
-  selectedSpecialties = page.locator('.selected-specialties')
-  vetRow = page.locator('tr');
+  specialtiesDropdown = page.locator('.selected-specialties')
   await page.goto('/')
   await expect(page.locator('.title')).toHaveText('Welcome to Petclinic')
   await page.getByRole('button', { name: 'Veterinarians' }).click();
@@ -15,42 +12,37 @@ test.beforeEach( async({page}) => {
 
 test('Validate Selected Specialties', async ({page}) => {
   await expect(page.getByRole('heading')).toHaveText('Veterinarians');
-  vet = vetRow.filter({has: page.getByRole('cell', { name: 'Helen Leary' })});
-  await vet.getByRole('button', { name: 'Edit Vet' }).click();
-  await expect(selectedSpecialties).toHaveText('radiology');
-  await selectedSpecialties.click();
+  await page.getByRole('row', { name: 'Helen Leary' }).getByRole('button', { name: 'Edit Vet' }).click();
+  await expect(specialtiesDropdown).toHaveText('radiology');
+  await specialtiesDropdown.click();
   await expect(page.getByRole('checkbox', { name: 'radiology' })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'surgery' })).not.toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'dentistry' })).not.toBeChecked();
   await page.getByRole('checkbox', { name: 'surgery' }).check();
   await page.getByRole('checkbox', { name: 'radiology' }).uncheck();
-  await expect(selectedSpecialties).toHaveText('surgery')
+  await expect(specialtiesDropdown).toHaveText('surgery')
   await page.getByRole('checkbox', { name: 'dentistry' }).check();
-  await expect(selectedSpecialties).toHaveText('surgery, dentistry')
+  await expect(specialtiesDropdown).toHaveText('surgery, dentistry')
 });
 
 test('Select All Specialties', async ({page}) => {
-  vet = vetRow.filter({has: page.getByRole('cell', { name: 'Rafael Ortega' })});
-  await vet.getByRole('button', { name: 'Edit Vet' }).click();
-  await expect(selectedSpecialties).toHaveText('surgery');
-  await selectedSpecialties.click()
-  const checkBoxes = page.getByRole('checkbox')
-  for (const box of await checkBoxes.all()) {
+  await page.getByRole('row', { name: 'Rafael Ortega' }).getByRole('button', { name: 'Edit Vet' }).click();
+  await expect(specialtiesDropdown).toHaveText('surgery');
+  await specialtiesDropdown.click()
+  for (const box of await  page.getByRole('checkbox').all()) {
     await box.check()
     await expect(box).toBeChecked()
   }
-  await expect(selectedSpecialties).toHaveText('surgery, radiology, dentistry')
+  await expect(specialtiesDropdown).toHaveText('surgery, radiology, dentistry')
 });
 
 test('Unselect All Specialties', async ({page}) => {
-  vet = vetRow.filter({has: page.getByRole('cell', { name: 'Linda Douglas' })});
-  await vet.getByRole('button', { name: 'Edit Vet' }).click();
-  await expect(selectedSpecialties).toHaveText('dentistry, surgery');
-  await selectedSpecialties.click();
-  const checkBoxes = page.getByRole('checkbox')
-  for (const box of await checkBoxes.all()) {
+  await page.getByRole('row', { name: 'Linda Douglas' }).getByRole('button', { name: 'Edit Vet' }).click();
+  await expect(specialtiesDropdown).toHaveText('dentistry, surgery');
+  await specialtiesDropdown.click();
+  for (const box of await  page.getByRole('checkbox').all()) {
     await box.uncheck()
     await expect(box).not.toBeChecked()
   }
-  await expect(selectedSpecialties).toHaveText('')
+  await expect(specialtiesDropdown).toBeEmpty()
 });
