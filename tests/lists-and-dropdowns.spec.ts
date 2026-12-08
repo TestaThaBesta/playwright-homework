@@ -40,7 +40,7 @@ test('Validate the pet type update', async ({page}) => {
   await expect(petTypeDropdown).toHaveValue('bird');
   await page.getByRole('button', { name: 'Update Pet' }).click();
   await expect(rosyPetSection.locator('dd').nth(2)).toHaveText('bird');
-  await page.getByText('Rosy').locator('..').getByRole('button', { name: 'Edit Pet' }).click();
+  await rosyPetSection.getByRole('button', { name: 'Edit Pet' }).click();
   await expect(petTypeInputField).toHaveValue('bird');
   await petTypeDropdown.selectOption('dog');
   await expect(petTypeInputField).toHaveValue('dog');
