@@ -32,7 +32,7 @@ test('Validate selected pet types from the list', async ({page}) => {
 test('Validate the pet type update', async ({page}) => {
   await page.getByRole('link', { name: 'Eduardo Rodriquez' }).click();
   const rosyPetSection = page.locator('app-pet-list', { hasText: 'Rosy' });
-  rosyPetSection.getByRole('button', { name: 'Edit Pet' }).click();
+  await rosyPetSection.getByRole('button', { name: 'Edit Pet' }).click();
   await expect(page.locator('#name')).toHaveValue('Rosy');
   await expect(petTypeInputField).toHaveValue('dog');
   await petTypeDropdown.selectOption('bird');
