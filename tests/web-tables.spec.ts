@@ -32,9 +32,7 @@ test('Validate search by last name', async ({page}) => {
       } else {
         await expect(page.locator('tbody').getByRole('row').first().filter({ hasText: lastName })).toBeVisible();
         for (const row of await page.locator('tbody').getByRole('row').locator('.ownerFullName').all()) {
-          const searchResult = await row.locator('a').allInnerTexts();
-          const actualLastName = searchResult[0].split(' ')[1];
-          expect(actualLastName).toContain(lastName);
+          await expect(row.locator('a')).toContainText(lastName);
         }
       }
     }
