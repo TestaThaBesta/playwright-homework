@@ -17,7 +17,7 @@ export default defineConfig({
       'Authorization': `Bearer ${process.env.ACCESS_TOKEN}`
     },
     actionTimeout: 10000,
-    viewport: {height: 1080, width: 1920}
+    viewport: {height: 1240, width: 1080}
   },
 
   projects: [
