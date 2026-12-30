@@ -57,7 +57,7 @@ test('Select dates of visits and validate dates order ', async ({page}) => {
   await page.getByLabel('Open calendar').click();
   const expectedMonthAndYear = `${expectedMonth} ${expectedYear}`
   let calendarMonthAndYear  = await page.getByLabel('Choose month and year').textContent();
-  while (calendarMonthAndYear !== expectedMonthAndYear.toString()) {
+  while (!calendarMonthAndYear?.includes(expectedMonthAndYear)) {
     await page.getByLabel('Previous month').click();
     calendarMonthAndYear = await page.getByLabel('Choose month and year').textContent();
   }
