@@ -51,9 +51,9 @@ test('Select dates of visits and validate dates order ', async ({page}) => {
   await samanthaPetSection.getByRole('button', { name: 'Add Visit' }).click();
   const pastDate = new Date();
   pastDate.setDate(pastDate.getDate() - 45);
-  const expectedMonth = String(pastDate.getMonth() + 1).padStart(2, '0');
+  const expectedMonth = pastDate.toLocaleString('en-US', { month: '2-digit' });
+  const expectedDay = pastDate.toLocaleString('en-US', { day: 'numeric' });
   const expectedYear = pastDate.getFullYear();
-  const dayInPast = pastDate.getDate();
   await page.getByLabel('Open calendar').click();
   const expectedMonthAndYear = `${expectedMonth} ${expectedYear}`
   let calendarMonthAndYear  = await page.getByLabel('Choose month and year').textContent();
@@ -61,7 +61,7 @@ test('Select dates of visits and validate dates order ', async ({page}) => {
     await page.getByLabel('Previous month').click();
     calendarMonthAndYear = await page.getByLabel('Choose month and year').textContent();
   }
-  await page.getByText(dayInPast.toString(), { exact: true }).click();
+  await page.getByText(expectedDay.toString(), { exact: true }).click();
   await page.locator('.has-feedback', {hasText: 'Description'}).getByRole('textbox').fill('massage therapy');
   await page.getByRole('button', { name: 'Add Visit' }).click();
   await expect(samanthaPetSection.locator('app-visit-list').getByRole('cell').nth(0)).toHaveText(todayDateInVisitList);
