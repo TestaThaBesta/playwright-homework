@@ -22,11 +22,10 @@ test('Home page is opened and Welcome message is displayed', async ({page}) => {
   await expect(page.locator('[name="birthDate"]')).toHaveValue('2014/05/02')
   await page.getByRole('combobox').selectOption('dog');
   await page.getByRole('button', { name: 'Save Pet' }).click();
-  await expect(page.locator('app-pet-list').nth(1)).toBeVisible();
+  await expect(page.locator('app-pet-list', { hasText: 'Special' })).toBeVisible();
   const petSpecialSection = page.locator('app-pet-list', { hasText: 'Special' })
   await expect(petSpecialSection).toContainText('2014-05-02');
   await petSpecialSection.getByRole('button', { name: 'Delete Pet' }).click();
-  await expect(page.locator('app-pet-list').nth(1)).not.toBeVisible();
   await expect(petSpecialSection).not.toBeVisible();
 });
 
